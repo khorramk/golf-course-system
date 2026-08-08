@@ -52,11 +52,9 @@ async function takeInput() {
 const  identifyPlayersWithLowerHandicap = async () => {
   const specifiedvalue = await askQuestion("Enter a value to compare with the handicap rating: ");
 
-  const filteredMembers = Array.from(members.values()).filter(member => member.handicap < specifiedvalue);
+  const filteredMembers = new Map(Array.from(members.entries()).filter(([id, member]) => member.handicap < specifiedvalue));
   console.log("Players with a handicap lower than the specified value:");
-  filteredMembers.forEach(member => {
-    console.log(`Name: ${member.name}, Handicap: ${member.handicap}`);
-  });
+  console.table(Object.fromEntries(filteredMembers));
 }
 
 const calculateTotalParforTheHoles = (holes) => {
@@ -71,6 +69,8 @@ console.log("Welcome to the Golf Score Tracker!");
 
 async function init() {
   await takeInput();
+  console.table(Object.fromEntries(holes));
+  console.table(Object.fromEntries(members));
   console.log("Calculate the total par for the course....");
   calculateTotalParforTheHoles(holes);
   await identifyPlayersWithLowerHandicap();
