@@ -1,12 +1,10 @@
-
-import readline from 'readline';
-
+import readline from "readline";
 
 const holes = new Map();
 const members = new Map();
- const userForm = readline.createInterface({
+const userForm = readline.createInterface({
   input: process.stdin,
-  output: process.stdout
+  output: process.stdout,
 });
 
 async function askQuestion(question) {
@@ -17,45 +15,89 @@ async function askQuestion(question) {
   });
 }
 
+const inputForHole = async (holeNumber) => {
+  while (true) {
+    const par = await askQuestion(
+      `Enter the number of par for hole ${holeNumber}: `,
+    );
+    if (!isNaN(par)) {
+      holes.set(holeNumber, parseInt(par));
+      return; // Exit the loop if valid input is received
+    }
+
+    console.log("Invalid input. Please enter a valid number.");
+  }
+};
+
+const inputForMemberName = async (memberNumber) => {
+  while (true) {
+    const name = await askQuestion(
+      `Enter the name of member ${memberNumber}: `,
+    );
+    if (name.trim() && Array.from(name).every((char) => /[a-zA-Z\s]/.test(char))) {
+      return name;
+    }
+    console.log("Invalid input. Please enter a valid name in letters and spaces.");
+  }
+};
+
+const inputForMemberHandicap = async (memberNumber) => {
+  while (true) {
+    const handicap = await askQuestion(
+      `Enter the handicap rating for member ${memberNumber}: `,
+    );
+    if (!isNaN(handicap)) {
+      return parseInt(handicap);
+    }
+    console.log("Invalid input. Please enter a valid number for handicap.");
+  }
+};
+
 async function takeInput() {
- 
-  const par1 = await askQuestion("Enter the number of par for hole 1: ");
-  holes.set(1, parseInt(par1));
-
-  const par2 = await askQuestion("Enter the number of par for hole 2: ");
-  holes.set(2, parseInt(par2));
-
-  const par3 = await askQuestion("Enter the number of par for hole 3: ");
-  holes.set(3, parseInt(par3));
-
-  const par4 = await askQuestion("Enter the number of par for hole 4: ");
-  holes.set(4, parseInt(par4));
+  await inputForHole(1);
+  await inputForHole(2);
+  await inputForHole(3);
+  await inputForHole(4);
 
   /**now take members data */
   console.log("Now, let's take the members data.");
-  const member1 = await askQuestion("Enter the name of member 1: ");
-  const handicap1 = await askQuestion("Enter the handicap rating for member 1: ");
+  const member1 = await inputForMemberName(1);
+  const handicap1 = await inputForMemberHandicap(1);
   members.set(1, { name: member1, handicap: parseInt(handicap1) });
-  const member2 = await askQuestion("Enter the name of member 2: ");
-  const handicap2 = await askQuestion("Enter the handicap rating for member 2: ");
+  const member2 = await inputForMemberName(2);
+  const handicap2 = await inputForMemberHandicap(2);
   members.set(2, { name: member2, handicap: parseInt(handicap2) });
-  const member3 = await askQuestion("Enter the name of member 3: ");
-  const handicap3 = await askQuestion("Enter the handicap rating for member 3: ");
+  const member3 = await inputForMemberName(3);
+  const handicap3 = await inputForMemberHandicap(3);
   members.set(3, { name: member3, handicap: parseInt(handicap3) });
+}
 
-  
-} 
+const identifyPlayersWithLowerHandicap = async () => {
 
+  while (true) {
+  const specifiedvalue = await askQuestion(
+    "Enter a value to compare with the handicap rating: ",
+  );
 
+  if (!isNaN(specifiedvalue)) {
+    const parsedValue = parseInt(specifiedvalue);
+    filterMembersByHandicap(parsedValue);
+    return; // Exit the loop if valid input is received
+  }
 
+  console.log("Invalid input. Please enter a valid number.");
+}
+};
 
-const  identifyPlayersWithLowerHandicap = async () => {
-  const specifiedvalue = await askQuestion("Enter a value to compare with the handicap rating: ");
-
-  const filteredMembers = new Map(Array.from(members.entries()).filter(([id, member]) => member.handicap < specifiedvalue));
+const filterMembersByHandicap = (specifiedValue) => {
+  const filteredMembers = new Map(
+    Array.from(members.entries()).filter(
+      ([id, member]) => member.handicap < specifiedValue,
+    ),
+  );
   console.log("Players with a handicap lower than the specified value:");
   console.table(Object.fromEntries(filteredMembers));
-}
+};
 
 const calculateTotalParforTheHoles = (holes) => {
   let totalPar = 0;
@@ -63,21 +105,22 @@ const calculateTotalParforTheHoles = (holes) => {
     totalPar += par;
   }
   console.log(`The total par for the course is: ${totalPar}`);
-}
+};
 
 console.log("Welcome to the Golf Score Tracker!");
 
 async function init() {
   await takeInput();
+  console.log("Data entry complete. Here are the details:");
+  console.log("Holes and their par values:");
   console.table(Object.fromEntries(holes));
+  console.log("Members and their handicap ratings:");
   console.table(Object.fromEntries(members));
-  console.log("Calculate the total par for the course....");
+  console.log("Calculating the total par for the course....");
   calculateTotalParforTheHoles(holes);
+  console.log("-------------------------------");
   await identifyPlayersWithLowerHandicap();
+  console.log("Report complete. you may want to close the program now. CTRL+C to exit.");
 }
 
 init();
-
-
-
-
