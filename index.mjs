@@ -17,17 +17,37 @@ async function askQuestion(question) {
 
 const inputForHole = async (holeNumber) => {
   while (true) {
-    const par = await askQuestion(
+    
+
+    const parexist = holes.get(holeNumber);
+
+
+    if (parexist === undefined) {
+      const par = await askQuestion(
       `Enter the number of par for hole ${holeNumber}: `,
     );
-    if (!isNaN(par)) {
+
+     if (!isNaN(par)) {
       holes.set(holeNumber, parseInt(par));
+    }
+    }
+
+    const distance = await askQuestion(
+      `Enter the distance of yards for hole ${holeNumber} in number please: `,
+    );
+
+   
+
+    if (!isNaN(distance)) {
+      holes.set(holeNumber, parseInt(distance), {distance: distance});
       return; // Exit the loop if valid input is received
     }
 
     console.log("Invalid input. Please enter a valid number.");
   }
 };
+
+
 
 const inputForMemberName = async (memberNumber) => {
   while (true) {
@@ -63,6 +83,7 @@ async function takeInput() {
   console.log("Now, let's take the members data.");
   const member1 = await inputForMemberName(1);
   const handicap1 = await inputForMemberHandicap(1);
+  const 
   members.set(1, { name: member1, handicap: parseInt(handicap1) });
   const member2 = await inputForMemberName(2);
   const handicap2 = await inputForMemberHandicap(2);
